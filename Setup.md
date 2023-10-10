@@ -1,6 +1,8 @@
 Tested on Ubuntu Linux with `x86` architecture.
 Might work on macOS & Windows, but requires additional research and testing.
 
+V8 repository & build for 2 targets have taken `9G` of disk space. RISC-V toolchain have taken `17G` of disk space.
+
 ## Building V8
 
 Install Git, [depot_tools](https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up). Add `depot_tools` to `$PATH`, usually in `~/.bashrc`. Apply it using `source ~/.bashrc`.
