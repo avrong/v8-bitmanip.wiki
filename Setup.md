@@ -81,9 +81,9 @@ Install RISC-V toolchain:
 sudo apt install gawk texinfo zlib1g-dev
 git clone https://github.com/riscv/riscv-gnu-toolchain
 cd riscv-gnu-toolchain
-git submodule update --init --recursive
+git submodule update --init --recursive # this will take a lot of time and disk space
 ./configure --prefix=/opt/riscv
-sudo make linux -j8
+sudo make linux -j8 # this will take a lot of time
 ```
 
 Add to PATH:
