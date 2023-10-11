@@ -1,7 +1,7 @@
 Tested on Ubuntu Linux with `x86` architecture.
 Might work on macOS & Windows, but requires additional research and testing.
 
-V8 repository & build for 2 targets have taken `9G` of disk space. RISC-V toolchain have taken `17G` of disk space.
+__Note:__ V8 repository & build for 2 targets have taken `9GB` of disk space. RISC-V toolchain have taken `17GB` of disk space.
 
 ## Building V8
 
