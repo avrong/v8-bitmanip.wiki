@@ -49,17 +49,31 @@ Install additional build dependencies:
 
 Build project (for selected architecture):
 
-```shell
-tools/dev/gm.py x64.release
-tools/dev/gm.py arm64.release
-```
+- x86_64:
+
+  ```shell
+  tools/dev/gm.py x64.release
+  ```
+
+- arm64:
+
+  ```shell
+  tools/dev/gm.py arm64.release
+  ```
 
 Running:
 
-```shell
-./out/x64.release/d8
-./out/arm64.release/d8
-```
+- x86_64:
+
+  ```shell
+  ./out/x64.release/d8
+  ```
+
+- arm64:
+
+  ```shell
+  ./out/arm64.release/d8
+  ```
 
 To make simulator build for riscv64 (risc-v toolchain required):
 
