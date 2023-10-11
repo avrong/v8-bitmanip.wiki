@@ -5,7 +5,7 @@ __Note:__ V8 repository & build for 2 targets have taken `9GB` of disk space. RI
 
 ## Building V8
 
-Install Git, [depot_tools](https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up). Add `depot_tools` to `$PATH`, usually in `~/.bashrc`. Apply it using `source ~/.bashrc`.
+Install Git, [depot_tools][DepotTools]. Add `depot_tools` to `$PATH`, usually in `~/.bashrc`. Apply it using `source ~/.bashrc`.
 
 Create a new directory for project and navigate to it:
 ```bash
@@ -92,3 +92,5 @@ Add to PATH:
 ```bash
 export PATH="/opt/riscv/bin:$PATH"
 ```
+
+[DepotTools]: https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up
