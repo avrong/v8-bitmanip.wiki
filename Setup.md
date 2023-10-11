@@ -8,13 +8,15 @@ __Note:__ V8 repository & build for 2 targets have taken `9GB` of disk space. RI
 Install Git, [depot_tools][DepotTools]. Add `depot_tools` to `$PATH`, usually in `~/.bashrc`. Apply it using `source ~/.bashrc`.
 
 Create a new directory for project and navigate to it:
-```bash
+
+```shell
 mkdir v8
 cd v8
 ```
 
 Run script to initialize repository and download dependencies:
-```bash
+
+```shell
 gclient root
 gclient config --spec 'solutions = [
   {
@@ -34,29 +36,34 @@ git config diff.ignoreSubmodules dirty
 ```
 
 Enter the cloned repository, if you're not in it yet:
-```bash
+
+```shell
 cd v8-bitmanip
 ```
 
 Install additional build dependencies:
-```bash
+
+```shell
 ./build/install-build-deps.sh
 ```
 
 Build project (for selected architecture):
-```bash
+
+```shell
 tools/dev/gm.py x64.release
 tools/dev/gm.py arm64.release
 ```
 
 Running:
-```bash
+
+```shell
 ./out/x64.release/d8
 ./out/arm64.release/d8
 ```
 
 To make simulator build for riscv64 (risc-v toolchain required):
-```
+
+```shell
 tools/dev/gm.py riscv64.debug
 ./out/riscv64.debug/d8
 ```
@@ -74,12 +81,14 @@ It is recommended as build takes a lot of time.
 ### Build it yourself
 
 Install dependencies:
-```
+
+```shell
 sudo apt-get install autoconf automake autotools-dev curl python3 python3-pip libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev
 ```
 
 Install RISC-V toolchain:
-```
+
+```shell
 sudo apt install gawk texinfo zlib1g-dev
 git clone https://github.com/riscv/riscv-gnu-toolchain
 cd riscv-gnu-toolchain
@@ -89,7 +98,8 @@ sudo make linux -j8 # this will take a lot of time
 ```
 
 Add to PATH:
-```bash
+
+```shell
 export PATH="/opt/riscv/bin:$PATH"
 ```
 
