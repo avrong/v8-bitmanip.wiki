@@ -125,15 +125,15 @@ Install dependencies:
   
       ```shell
       sudo apt install autoconf automake autotools-dev curl libmpc-dev libmpfr-dev libgmp-dev \
-                      gawk build-essential bison flex texinfo gperf libtool patchutils bc \
-                      zlib1g-dev libexpat-dev git
+                       gawk build-essential bison flex texinfo gperf libtool patchutils bc \
+                       zlib1g-dev libexpat-dev git
       ```
 
   -   Fedora/CentOS/RHEL OS:
 
       ```shell
       sudo yum install autoconf automake libmpc-devel mpfr-devel gmp-devel gawk bison flex \
-                      texinfo patchutils gcc gcc-c++ zlib-devel expat-devel git
+                       texinfo patchutils gcc gcc-c++ zlib-devel expat-devel git
       ```
 
   -   macOS:
