@@ -117,4 +117,64 @@ Add to PATH:
 export PATH="/opt/riscv/bin:$PATH"
 ```
 
+## QEMU Emulation
+
+Create a new directory for project and navigate to it:
+
+```shell
+mkdir riscv64-emulation
+cd riscv64-emulation
+```
+
+Install QEMU:
+
+> TODO: During the project build process, the `-Wno-error flag` is used to ignore warnings. This flag does not affect the correctness of the build, however, these errors may be caused by newer versions of QEMU dependencies. More research is needed.
+
+```shell
+git clone --depth 1 --branch v5.2.0 https://github.com/qemu/qemu
+cd qemu
+CFLAGS=-Wno-error ./configure --target-list=riscv64-softmmu
+make -j $(nproc)
+sudo make install
+```
+
+After this, the `qemu-system-riscv64` utility will be available.
+
+__Note:__ Additional build dependencies may be required such as `libglib2.0-dev` or `libpixman-1-dev`.
+
+```shell
+mkdir ../fedora
+cd fedora
+wget https://dl.fedoraproject.org/pub/alt/risc-v/repo/virt-builder-images/images/Fedora-Minimal-Rawhide-20200108.n.0-fw_payload-uboot-qemu-virt-smode.elf
+wget https://dl.fedoraproject.org/pub/alt/risc-v/repo/virt-builder-images/images/Fedora-Minimal-Rawhide-20200108.n.0-sda.raw.xz
+unxz Fedora-Minimal-Rawhide-*-sda.raw.xz
+```
+
+Boot linux using RV64GC qemu:
+
+```shell
+qemu-system-riscv64 \
+  -nographic \
+  -machine virt \
+  -smp 4 \
+  -m 2G \
+  -kernel Fedora-Minimal-Rawhide-*-fw_payload-uboot-qemu-virt-smode.elf \
+  -bios none \
+  -object rng-random,filename=/dev/urandom,id=rng0 \
+  -device virtio-rng-device,rng=rng0 \
+  -device virtio-blk-device,drive=hd0 \
+  -drive file=Fedora-Minimal-Rawhide-20200108.n.0-sda.raw,format=raw,id=hd0 \
+  -device virtio-net-device,netdev=usernet \
+  -netdev user,id=usernet,hostfwd=tcp::10000-:22
+```
+
+- Login: `riscv`
+- Password: `fedora_rocks!`
+
+You can copy files to the RISC-V emulator via `scp` on port 10000:
+
+```shell
+scp -P 10000 <source> riscv@127.0.0.1:<destination>
+```
+
 [DepotTools]: https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up
