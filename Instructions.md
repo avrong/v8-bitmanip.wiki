@@ -105,22 +105,22 @@ srai <i>rd</i>, <i>rd</i>, XLEN - size
 
 Use in OpenJDK:
 ```c++
-void MacroAssembler::zero_extend(Register dst, Register src, int bits) {
-  if (UseZba && bits == 32) {
-    zext_w(dst, src);
-    return;
+void MacroAssembler::sign_extend(Register dst, Register src, int bits) {
+  if (UseZbb) {
+    if (bits == 8) {
+      sext_b(dst, src);
+      return;
+    } else if (bits == 16) {
+      sext_h(dst, src);
+      return;
+    }
   }
 
-  if (UseZbb && bits == 16) {
-    zext_h(dst, src);
-    return;
-  }
-
-  if (bits == 8) {
-    zext_b(dst, src);
+  if (bits == 32) {
+    sext_w(dst, src);
   } else {
     slli(dst, src, XLEN - bits);
-    srli(dst, dst, XLEN - bits);
+    srai(dst, dst, XLEN - bits);
   }
 }
 ```
