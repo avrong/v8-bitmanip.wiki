@@ -3,5 +3,292 @@
 
 ## Zbb: Basic bit-manipulation
 
+### Logical with negate
+
+#### andn
+
+AND with inverted operand
+
+<pre>
+andn <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement:
+<pre>
+not <i>rd</i>, <i>rs2</i>
+and <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+<pre>
+xori <i>rd</i>, <i>rs2</i>, <i>-1</i>
+and <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+
+Use in OpenJDK:
+```c++
+// Rd = Rs1 & (~Rd2)
+void MacroAssembler::andn(Register Rd, Register Rs1, Register Rs2) {
+  if (UseZbb) {
+    Assembler::andn(Rd, Rs1, Rs2);
+    return;
+  }
+
+  notr(Rd, Rs2);
+  andr(Rd, Rs1, Rd);
+}
+```
+
+#### orn
+
+OR with inverted operand
+
+<pre>
+orn <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement:
+<pre>
+not <i>rd</i>, <i>rs2</i>
+or <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+<pre>
+xori <i>rd</i>, <i>rs2</i>, <i>-1</i>
+or <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+
+Use in OpenJDK:
+```c++
+// Rd = Rs1 | (~Rd2)
+void MacroAssembler::orn(Register Rd, Register Rs1, Register Rs2) {
+  if (UseZbb) {
+    Assembler::orn(Rd, Rs1, Rs2);
+    return;
+  }
+
+  notr(Rd, Rs2);
+  orr(Rd, Rs1, Rd);
+}
+```
+
+#### xnor
+
+Exclusive NOR
+
+<pre>
+xnor <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement:
+<pre>
+not <i>rd</i>, <i>rs2</i>
+xor <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+<pre>
+xori <i>rd</i>, <i>rs2</i>, <i>-1</i>
+xor <i>rd</i>, <i>rs1</i>, <i>rd</i> 
+</pre>
+
+### Sign- and zero-extension
+
+#### sext.b / sext.h
+
+Sign-extend byte / halfword
+
+<pre>
+sext.b <i>rd</i>, <i>rs</i> / sext.h <i>rd</i>, <i>rs</i>
+</pre>
+
+Replacement: `size = 8 / 16`
+<pre>
+slli <i>rd</i>, <i>rs</i>, XLEN - size
+srai <i>rd</i>, <i>rd</i>, XLEN - size
+</pre>
+
+Use in OpenJDK:
+```c++
+void MacroAssembler::zero_extend(Register dst, Register src, int bits) {
+  if (UseZba && bits == 32) {
+    zext_w(dst, src);
+    return;
+  }
+
+  if (UseZbb && bits == 16) {
+    zext_h(dst, src);
+    return;
+  }
+
+  if (bits == 8) {
+    zext_b(dst, src);
+  } else {
+    slli(dst, src, XLEN - bits);
+    srli(dst, dst, XLEN - bits);
+  }
+}
+```
+
+#### zext.h
+
+Zero-extend halfword
+
+<pre>
+zext.h <i>rd</i>, <i>rs</i>
+</pre>
+
+Replacement:
+<pre>
+slli <i>rd</i>, <i>rs</i>, XLEN - 16
+srli <i>rd</i>, <i>rd</i>, XLEN - 16
+</pre>
+
+Use in OpenJDK:
+```c++
+void MacroAssembler::zero_extend(Register dst, Register src, int bits) {
+  if (UseZba && bits == 32) {
+    zext_w(dst, src);
+    return;
+  }
+
+  if (UseZbb && bits == 16) {
+    zext_h(dst, src);
+    return;
+  }
+
+  if (bits == 8) {
+    zext_b(dst, src);
+  } else {
+    slli(dst, src, XLEN - bits);
+    srli(dst, dst, XLEN - bits);
+  }
+}
+```
+
+### Count leading/training zero bits
+
+#### clz
+
+Count leading zero bits
+
+<pre>
+clz <i>rd</i>, <i>rs</i>
+</pre>
+
+#### clzw
+
+Count leading zero bits in word
+
+<pre>
+clzw <i>rd</i>, <i>rs</i>
+</pre>
+
+#### ctz
+
+Count leading zero bits
+
+<pre>
+ctz <i>rd</i>, <i>rs</i>
+</pre>
+
+Use in OpenJDK:
+```c++
+// Count bits of trailing zero chars from lsb to msb until first non-zero element.
+// For LL case, one byte for one element, so shift 8 bits once, and for other case,
+// shift 16 bits once.
+void MacroAssembler::ctzc_bit(Register Rd, Register Rs, bool isLL, Register tmp1, Register tmp2) {
+  if (UseZbb) {
+    assert_different_registers(Rd, Rs, tmp1);
+    int step = isLL ? 8 : 16;
+    ctz(Rd, Rs);
+    andi(tmp1, Rd, step - 1);
+    sub(Rd, Rd, tmp1);
+    return;
+  }
+
+  assert_different_registers(Rd, Rs, tmp1, tmp2);
+  Label Loop;
+  int step = isLL ? 8 : 16;
+  mv(Rd, -step);
+  mv(tmp2, Rs);
+
+  bind(Loop);
+  addi(Rd, Rd, step);
+  andi(tmp1, tmp2, ((1 << step) - 1));
+  srli(tmp2, tmp2, step);
+  beqz(tmp1, Loop);
+}
+```
+
+#### ctzw
+
+Count leading zero bits
+
+<pre>
+ctzw <i>rd</i>, <i>rs</i>
+</pre>
+
+
+### Integer minimum/maximum
+
+#### max
+
+Maximum
+
+<pre>
+max <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Additional usage – absolute value of a signed integer:
+<pre>
+neg <i>rd</i>, <i>rs</i>
+max <i>rd</i>, <i>rs</i>, <i>rd</i>
+</pre>
+
+#### maxu
+
+Unsigned maximum
+
+<pre>
+maxu <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+#### min
+
+Minimum
+
+<pre>
+min <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+#### minu
+
+Unsigned minimum
+
+<pre>
+minu <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+### Count population
+
+#### cpop
+
+Count set (1) bits
+
+<pre>
+cpop <i>rd</i>, <i>rs</i>
+</pre>
+
+Software Hint:\
+This operation is known as *population count*, *popcount*, *sideways sum*, *bit summation*, or
+*Hamming weight*.
+The GCC builtin function `__builtin_popcount (unsigned int x)` is implemented by
+`cpop` on RV32 and by `cpopw` on RV64. The GCC builtin function `__builtin_popcountl
+(unsigned long x)` for LP64 is implemented by `cpop` on RV64.
+
+
+#### cpop
+
+Count set (1) bits in word
+
+<pre>
+cpop <i>rd</i>, <i>rs</i>
+</pre>
 
 ## Zbb: Bitwise rotation
