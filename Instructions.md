@@ -95,7 +95,7 @@ Shift unsigned word left by (1/2/3) and add
 <pre>
 sh1add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
 sh2add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
-sh3add .uw<i>rd</i>, <i>rs1</i>, <i>rs2</i>
+sh3add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
 </pre>
 
 Replacement: `size = 32`
