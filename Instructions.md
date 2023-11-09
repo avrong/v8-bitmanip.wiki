@@ -1,5 +1,133 @@
 ## Zba extension
 
+#### add.uw
+
+Add unsigned word
+
+<pre>
+add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement: `size = 32`
+<pre>
+slli <i>rd</i>, <i>rs1</i>, XLEN - size
+add <i>rd</i>, <i>rd</i>, XLEN - size
+</pre>
+
+Use in OpenJDK:
+```c++
+// zero rigster
+constexpr Register zr = x0;
+
+// zero extend word
+  inline void zext_w(Register Rd, Register Rs) {
+    add_uw(Rd, Rs, zr);
+  }
+
+void MacroAssembler::zero_extend(Register dst, Register src, int bits) {
+  if (UseZba && bits == 32) {
+    zext_w(dst, src);
+    return;
+  }
+
+  if (UseZbb && bits == 16) {
+    zext_h(dst, src);
+    return;
+  }
+
+  if (bits == 8) {
+    zext_b(dst, src);
+  } else {
+    slli(dst, src, XLEN - bits);
+    srli(dst, dst, XLEN - bits);
+  }
+}
+```
+
+#### shadd group
+
+Shift left by (1/2/3) and add
+
+<pre>
+sh1add <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+sh2add <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+sh3add <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement: `size = 1 | 2 | 3`
+<pre>
+slli <i>rd</i>, <i>rs1</i>,  size
+add <i>rd</i>, <i>rs2</i>, rd
+</pre>
+
+Use in OpenJDK:
+```c++
+// shift left by shamt and add
+// Rd = (Rs1 << shamt) + Rs2
+void MacroAssembler::shadd(Register Rd, Register Rs1, Register Rs2, Register tmp, int shamt) {
+  if (UseZba) {
+    if (shamt == 1) {
+      sh1add(Rd, Rs1, Rs2);
+      return;
+    } else if (shamt == 2) {
+      sh2add(Rd, Rs1, Rs2);
+      return;
+    } else if (shamt == 3) {
+      sh3add(Rd, Rs1, Rs2);
+      return;
+    }
+  }
+
+  if (shamt != 0) {
+    assert_different_registers(Rs2, tmp);
+    slli(tmp, Rs1, shamt);
+    add(Rd, Rs2, tmp);
+  } else {
+    add(Rd, Rs1, Rs2);
+  }
+}
+```
+
+#### shadd.uw group
+
+Shift unsigned word left by (1/2/3) and add
+
+<pre>
+sh1add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+sh2add.uw <i>rd</i>, <i>rs1</i>, <i>rs2</i>
+sh3add .uw<i>rd</i>, <i>rs1</i>, <i>rs2</i>
+</pre>
+
+Replacement: `size = 32`
+<pre>
+slli <i>rd</i>, <i>rs1</i>, XLEN - size
+slli <i>rd</i>, <i>rd</i>, 1
+add <i>rd</i>, <i>rd</i>, XLEN - size
+</pre>
+
+Use in OpenJDK:
+```c++
+// Nowadays not used in OpenJDK
+```
+
+#### slli.uw
+
+Shift-left unsigned word (Immediate)
+
+<pre>
+slli.uw <i>rd</i>, <i>rs1</i>, <i>shmat</i>
+</pre>
+
+Replacement:
+<pre>
+add.uw <i>rd</i>, <i>rs1</i>, rs2
+slli <i>rd</i>, <i>rd</i>, shmat
+</pre>
+
+Use in OpenJDK:
+```c++
+// Nowadays not used in OpenJDK
+```
 
 ## Zbb: Basic bit-manipulation
 
