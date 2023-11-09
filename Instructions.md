@@ -283,12 +283,12 @@ The GCC builtin function `__builtin_popcount (unsigned int x)` is implemented by
 (unsigned long x)` for LP64 is implemented by `cpop` on RV64.
 
 
-#### cpop
+#### cpopw
 
 Count set (1) bits in word
 
 <pre>
-cpop <i>rd</i>, <i>rs</i>
+cpopw <i>rd</i>, <i>rs</i>
 </pre>
 
 ## Zbb: Bitwise rotation
