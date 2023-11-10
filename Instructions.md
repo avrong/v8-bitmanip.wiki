@@ -421,163 +421,178 @@ cpopw <i>rd</i>, <i>rs</i>
 
 ## Zbb: Bitwise rotation
 
-### Обозначения
+### Legend
 
-* rs, rs1, rs2, ..., rsi – регистры с входными данными (source register)
-* rd – регистр, куда будет записан результат операции (destination register)
-* shamt – число бит для сдвига (shift amount)
-* xlen – размер регистров в битах (e.g. 32, 64)
+* rs, rs1, rs2, ..., rsi – source registers (registers with input data)
+* rd – destination register (register with output data)
+* shamt – shift amount (number of bits for shift operation)
+* xlen – size of registers in bits (e.g. 32, 64)
 
 ### Rotate left (Register)
 
-- Название: `rol`
-- Входные параметры: `rs1`, `rs2`
-- Выходные данные: `rd`
+- Op Name: `rol`
+- Input params: `rs1`, `rs2`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-Псевдокод и описание инструкции в доке расходятся.
-С учетом псевдокода для `rolw`, думаю, что правильно так:
+Pseudocode and instruction description differs.
+According to `rolw` specification, I think that the steps below are correct:
 
-- Берем 5 или 6 (в зависимости от разрядности) младших бит `rs2`
-- Получившееся двоичное число является значением `shamt`
-- Циклически сдвигаем биты в `rs1`: `(rs1 << shamt) | (rs1 >> (xlen - shamt))`
+- Get 5 or 6 least significant bits of `rs2`: `rs2 & (xlen - 1)`
+    - `shamt = rs2 & (xlen - 1)`
+- Rotate bits in `rs1`
+    - `rd = (rs1 << shamt) | (rs1 >> (xlen - shamt))`
 
-#### Поддержка:
+#### Platforms:
 
 - RV32
 - RV64
 
 ### Rotate left Word (Register)
 
-- Название: `rolw`
-- Входные параметры: `rs1`, `rs2`
-- Выходные данные: `rd`
+- Op Name: `rolw`
+- Input params: `rs1`, `rs2`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-- Берем 5 младших бит `rs2`
-- Получившееся двоичное число является значением `shamt`
-- Старшие 32 бита в `rs1` зануляем
-- Циклически сдвигаем биты в `rs1`: `(rs1 << shamt) | (rs1 >> (32 - shamt))`
-- В получившемся после сдвига числе старшие 32 бита выставляем в 1
+- Get 5 least significant bits of `rs2`
+    - `shamt = rs2 & 0b11111`
+- Set 32 most significant bits of `rs1` to 0
+    - `rs1 = rs1 & 0xFFFFFFFF`
+- Rotate bits in `rs1`
+    - `rd = (rs1 << shamt) | (rs1 >> (32 - shamt))`
+- Set 32 most significant bits of `rd` to 1
+    - `rd = rd | 0xFFFFFFFF00000000`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 
 ### Rotate right (Register)
 
-- Название: `ror`
-- Входные параметры: `rs1`, `rs2`
-- Выходные данные: `rd`
+- Op Name: `ror`
+- Input params: `rs1`, `rs2`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-Аналогично `rol`, непонятно, каким образом получается циклический сдвиг
-в приведенном псевдокоде. Наверное, правильно так:
+Pseudocode and instruction description differs (imho).
+I think that the steps below are correct:
 
-- Берем 5 или 6 (в зависимости от разрядности) младших бит `rs2`
-- Получившееся двоичное число является значением `shamt`
-- Циклически сдвигаем биты в `rs1`: `(rs1 >> shamt) | (rs1 << (xlen - shamt))`
+- Get 5 or 6 least significant bits of `rs2`
+    - `shamt := rs2 & (xlen - 1)`
+- Rotate bits in `rs1`
+    - `rd = (rs1 >> shamt) | (rs1 << (xlen - shamt))`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 - RV32
 
 ### Rotate right (Immediate)
 
-- Название: `rori`
-- Входные параметры: `rs1`, `shamt`
-- Выходные данные: `rd`
+- Op Name: `rori`
+- Input params: `rs1`, `shamt`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-- 27 или 58 (в зависимости от разрядности) старших бит `shamt` зануляем
-- Циклически сдвигаем биты в `rs1`: `(rs1 >> shamt) | (rs1 << (xlen - shamt))`
+- Set 27 or 58 most significant bits of `shamt` to 0
+    - `shamt = shamt & (xlen - 1)`
+- Rotate bits in `rs1`
+    - `rd = (rs1 >> shamt) | (rs1 << (xlen - shamt))`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 - RV32
 
 ### Rotate right Word (Immediate)
 
-- Название: `roriw`
-- Входные параметры: `rs1`, `shamt`
-- Выходные данные: `rd`
+- Op Name: `roriw`
+- Input params: `rs1`, `shamt`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-- 59 старших бит `shamt` зануляем
-- Старшие 32 бита в `rs1` зануляем
-- Циклически сдвигаем биты в `rs1`: `(rs1 >> shamt) | (rs1 << (32 - shamt))`
-- В получившемся после сдвига числе старшие 32 бита выставляем в 1
+- Set 59 most significant bits of `shamt` to 0
+    - `shamt = shamt & 0b11111`
+- Set 32 most significant bits of `rs1` to 0
+    - `rs1 = rs1 & 0xFFFFFFFF`
+- Rotate bits in `rs1`
+    - `rd = (rs1 >> shamt) | (rs1 << (32 - shamt))`
+- Set 32 most significant bits of `rd` to 1
+    - `rd = rd | 0xFFFFFFFF00000000`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 
 ### Rotate right Word (Register)
 
-- Название: `rorw`
-- Входные параметры: `rs1`, `rs2`
-- Выходные данные: `rd`
+- Op Name: `rorw`
+- Input params: `rs1`, `rs2`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-- 59 старших бит `rs2` зануляем
-- Получившееся двоичное число является значением `shamt`
-- Старшие 32 бита в `rs1` зануляем
-- Циклически сдвигаем биты в `rs1`: `(rs1 >> shamt) | (rs1 << (32 - shamt))`
-- В получившемся после сдвига числе старшие 32 бита выставляем в 1
+- Set 59 most significant bits of `rs2` to 0
+    - `shamt = rs2 & 0b11111`
+- Set 32 most significant bits of `rs1` to 0
+    - `rs1 = rs1 & 0xFFFFFFFF`
+- Rotate bits in `rs1`
+    - `rd = (rs1 >> shamt) | (rs1 << (32 - shamt))`
+- Set 32 most significant bits of `rd` to 1
+    - `rd = rd | 0xFFFFFFFF00000000`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 
 ### OR Combine
 
-- Название: `orc.b`
-- Входные параметры: `rs`
-- Выходные данные: `rd`
+- Op Name: `orc.b`
+- Input params: `rs`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-Тут опять в псевдокоде какая-то лажа. Могу только предполагать, что работает так:
+Pseudocode and operation description differs (again).
+I hope the below steps are correct.
 
-- Делим `rs` на чанки по 8 бит
+- Split `rs` into 8-bit chunks
     - `rs[31..24], rs[23..16], ..., rs[7..0]`
-- Если в чанке хотя бы один из битов равен 1, то остальные его биты приравниваем к 1
+- If any of bits in the chunk equals to 1, then set all bits to 1
     - `map (byte => byte != 0 ? 0xFF : byte) rs[31..24], rs[23..16], ..., rs[7..0]`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 - RV32
 
 ### Byte-reverse
 
-- Название: `rev8`
-- Входные параметры: `rs`
-- Выходные данные: `rd`
+- Op Name: `rev8`
+- Input params: `rs`
+- Output params: `rd`
 
-#### Принцип работы:
+#### Operating principle:
 
-- Делим `rs` на чанки по 8 бит
+- Split `rs` into 8-bit chunks
     - `rs[31..24], rs[23..16], ..., rs[7..0]`
-- Записываем в `rd` чанки в обратном порядке
+- Reverse order of chunks
     - `rs[7..0], rs[15..8], ..., rs[31..24]`
 
-#### Поддержка:
+#### Platforms:
 
 - RV64
 - RV32
 
-### В какие функции можно добавить инструкции из ZBB Bitwise Rotation
+### Possible usages
 
-- MacroAssembler::ByteSwap – `rev8`
 - MacroAssembler::Ror (для RV32) – `ror/rori`
-- MacroAssembler::Ror (для RV64) – `rorw/roriw`
 - MacroAssembler::Dror – `ror/rori`
+- MacroAssembler::Ror (для RV64) – `rorw/roriw`
+- MacroAssembler::ByteSwap – `rev8`
