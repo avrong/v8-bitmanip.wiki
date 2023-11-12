@@ -123,9 +123,9 @@ Install dependencies:
 
 ```shell
 sudo apt install autoconf automake autotools-dev curl libmpc-dev libmpfr-dev libgmp-dev \
-                  gawk build-essential bison flex texinfo gperf libtool patchutils bc \
-                  zlib1g-dev libexpat-dev git \
-                  libglib2.0-dev libfdt-dev libpixman-1-dev zlib1g-dev ninja-build meson
+                 gawk build-essential bison flex texinfo gperf libtool patchutils bc \
+                 zlib1g-dev libexpat-dev git \
+                 libglib2.0-dev libfdt-dev libpixman-1-dev zlib1g-dev ninja-build meson
 ```
 
 Create a new directory for project and navigate to it:
