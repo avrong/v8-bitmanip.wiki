@@ -61,6 +61,37 @@ Build project (for selected architecture):
   tools/dev/gm.py arm64.release
   ```
 
+- riscv64:
+
+  Increase `swap` partition size to 32 GB:
+
+  ```shell
+  sudo swapoff /swapfile
+  sudo fallocate -l 32G /swapfile
+  sudo mkswap /swapfile
+  sudo swapon /swapfile
+  ```
+
+  Change RISC-V Compiler Toolchain prefix in `/v8/build/toolchain/linux/BUILD.gn`:
+
+  ```
+  gcc_toolchain("riscv64") {
+  toolprefix = "riscv64-unknown-linux-gnu"
+  ...
+  ```
+
+  Configure build settings with GN:
+
+  ```shell
+  gn gen out/riscv64.native.debug --args='is_component_build=false is_debug=true target_cpu="riscv64" v8_target_cpu="riscv64" use_goma=false goma_dir="None" treat_warnings_as_errors=false'
+  ```
+
+  Wait sweet 8-10 hours for build:
+
+  ```shell
+  ninja -C out/riscv64.native.debug -j8
+  ```
+
 Running:
 
 - x86_64:
