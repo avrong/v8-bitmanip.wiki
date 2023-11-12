@@ -63,7 +63,7 @@ Build project (for selected architecture):
 
 - riscv64:
 
-  Increase `swap` partition size to 32 GB:
+  Increase `swap` partition size to 32GB:
 
   ```shell
   sudo swapoff /swapfile
