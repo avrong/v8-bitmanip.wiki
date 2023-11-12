@@ -121,26 +121,12 @@ export PATH="/opt/riscv/bin:$PATH"
 
 Install dependencies:
 
-  -   Ubuntu/Debian:
-  
-      ```shell
-      sudo apt install autoconf automake autotools-dev curl libmpc-dev libmpfr-dev libgmp-dev \
-                       gawk build-essential bison flex texinfo gperf libtool patchutils bc \
-                       zlib1g-dev libexpat-dev git
-      ```
-
-  -   Fedora/CentOS/RHEL OS:
-
-      ```shell
-      sudo yum install autoconf automake libmpc-devel mpfr-devel gmp-devel gawk bison flex \
-                       texinfo patchutils gcc gcc-c++ zlib-devel expat-devel git
-      ```
-
-  -   macOS:
-
-      ```shell
-      brew install gawk gnu-sed gmp mpfr libmpc isl zlib expat
-      ```
+```shell
+sudo apt install autoconf automake autotools-dev curl libmpc-dev libmpfr-dev libgmp-dev \
+                  gawk build-essential bison flex texinfo gperf libtool patchutils bc \
+                  zlib1g-dev libexpat-dev git \
+                  libglib2.0-dev libfdt-dev libpixman-1-dev zlib1g-dev ninja-build meson
+```
 
 Create a new directory for project and navigate to it:
 
@@ -149,50 +135,72 @@ mkdir riscv64-emulation
 cd riscv64-emulation
 ```
 
-Install QEMU:
-
-> TODO: During the project build process, the `-Wno-error flag` is used to ignore warnings. This flag does not affect the correctness of the build, however, these errors may be caused by newer versions of QEMU dependencies. More research is needed.
+Install libslirp:
 
 ```shell
-git clone --depth 1 --branch v5.2.0 https://github.com/qemu/qemu
+cd libslirp
+meson build
+ninja -C build install
+cd ..
+```
+
+Install QEMU:
+
+```shell
+git clone https://github.com/qemu/qemu
 cd qemu
-CFLAGS=-Wno-error ./configure --target-list=riscv64-softmmu
+git checkout -b stable-8.0
+./configure --target-list=riscv64-softmmu --enable-slirp
 make -j $(nproc)
 sudo make install
+cd ..
 ```
 
 After this, the `qemu-system-riscv64` utility will be available.
 
-__Note:__ Additional build dependencies may be required such as `libglib2.0-dev` or `libpixman-1-dev`.
+Download openSUSE for RV64:
 
 ```shell
-mkdir ../fedora
-cd fedora
-wget https://dl.fedoraproject.org/pub/alt/risc-v/repo/virt-builder-images/images/Fedora-Minimal-Rawhide-20200108.n.0-fw_payload-uboot-qemu-virt-smode.elf
-wget https://dl.fedoraproject.org/pub/alt/risc-v/repo/virt-builder-images/images/Fedora-Minimal-Rawhide-20200108.n.0-sda.raw.xz
-unxz Fedora-Minimal-Rawhide-*-sda.raw.xz
+mkdir openSUSE
+cd openSUSE
+wget https://download.opensuse.org/ports/riscv/tumbleweed/images/openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.raw.xz
+unxz openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.raw.xz
 ```
 
-Boot linux using RV64GC qemu:
+Convert the raw image to compressed qcow2:
 
 ```shell
+qemu-img convert \
+  -f raw \
+  -O qcow2 \
+  -c openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.raw \
+  openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.qcow2
+```
+
+Extract `/boot` directory from the image:
+
+```shell
+virt-copy-out -a openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.qcow2 /boot .
+cd ..
+```
+
+Make `run.sh` script for boot openSUSE using RV64 qemu:
+
+```shell
+#!/bin/bash
+
 qemu-system-riscv64 \
-  -nographic \
-  -machine virt \
-  -smp 4 \
-  -m 2G \
-  -kernel Fedora-Minimal-Rawhide-*-fw_payload-uboot-qemu-virt-smode.elf \
-  -bios none \
-  -object rng-random,filename=/dev/urandom,id=rng0 \
-  -device virtio-rng-device,rng=rng0 \
-  -device virtio-blk-device,drive=hd0 \
-  -drive file=Fedora-Minimal-Rawhide-20200108.n.0-sda.raw,format=raw,id=hd0 \
-  -device virtio-net-device,netdev=usernet \
-  -netdev user,id=usernet,hostfwd=tcp::10000-:22
+    -nographic \
+    -machine virt \
+    -m 4G \
+    -cpu rv64,sv39=on,sv48=off,sv57=off \
+    -device virtio-blk-device,drive=hd0 -drive file=./openSUSE/openSUSE-Tumbleweed-RISC-V-JeOS-efi.riscv64.qcow2,format=qcow2,id=hd0 \
+    -device virtio-net-device,netdev=usernet -netdev user,id=usernet,hostfwd=tcp::10000-:22 \
+    -kernel ./openSUSE/boot/u-boot.bin
 ```
 
-- Login: `riscv`
-- Password: `fedora_rocks!`
+- Login: `root`
+- Password: `linux`
 
 You can copy files to the RISC-V emulator via `scp` on port 10000:
 
